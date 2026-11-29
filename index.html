@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ATLEX">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>ATLEX — Progression</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101318;--panel:#202630;--muted:#aab3c0;--gold:#e7b94f;--green:#8fe0a5}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#fff;font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:env(safe-area-inset-top) 18px calc(22px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:22px 0} h1{font-size:28px;letter-spacing:3px;margin:0} .tag{font-size:12px;color:var(--green)}
+    .panel{background:var(--panel);border-radius:18px;padding:20px;margin:12px 0} .muted{color:var(--muted);font-size:13px}
+    .rank{font-size:32px;font-weight:800;margin:8px 0;color:#fff}.xp{font-size:26px;color:var(--gold);font-weight:750}
+    .track{height:9px;border-radius:9px;background:#424b58;overflow:hidden;margin-top:10px}.fill{height:100%;background:var(--gold);width:68%}
+    button,select{font:inherit;border:0;border-radius:12px;padding:14px;background:#293340;color:#fff;width:100%;margin-top:10px}
+    button.primary{background:#287b4c;font-weight:700} .tabs{display:flex;gap:8px;margin:18px 0}.tabs button{font-size:13px;padding:12px 5px}
+    .notice{color:var(--green);min-height:20px;font-size:13px;margin-top:10px}
+    ul{padding-left:20px;color:var(--muted)} footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+  </style>
+</head>
+<body>
+<header><h1>ATLEX</h1><span class="tag">VERSION PERSONNELLE</span></header>
+<section class="panel">
+  <div class="muted">TON RANG ACTUEL</div><div class="rank">OR II</div>
+  <div class="xp"><span id="xp">2450</span> XP</div>
+  <div class="muted" style="margin-top:12px">Progression vers OR III</div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div class="muted" id="pct">68 %</div>
+</section>
+<section class="panel">
+  <h2 style="margin-top:0">Ajouter une activité</h2>
+  <div class="muted">Choisis une activité pour enregistrer tes XP.</div>
+  <select id="activity">
+    <option value="100">Musculation — 100 XP</option>
+    <option value="100">Course — 100 XP</option>
+    <option value="75">Cardio — 75 XP</option>
+    <option value="40">Mobilité — 40 XP</option>
+  </select>
+  <button class="primary" id="add">Ajouter l'activité</button>
+  <div class="notice" id="notice" aria-live="polite"></div>
+</section>
+<section class="panel">
+  <h2 style="margin-top:0">Dernières activités</h2>
+  <ul id="history"><li>Aucune activité enregistrée pour le moment.</li></ul>
+</section>
+<div class="tabs"><button>Accueil</button><button onclick="document.querySelector('#history').scrollIntoView({behavior:'smooth'})">Historique</button><button onclick="document.querySelector('#activity').scrollIntoView({behavior:'smooth'})">Programmes</button></div>
+<footer>ATLEX • Tes données restent sur cet appareil pour cette première version.</footer>
+<script>
+const xpEl=document.getElementById('xp'), progress=document.getElementById('progress'), pct=document.getElementById('pct'), historyEl=document.getElementById('history');
+let xp=Number(localStorage.getItem('atlex_xp')||2450);
+let activities=JSON.parse(localStorage.getItem('atlex_activities')||'[]');
+function render(){xpEl.textContent=xp.toLocaleString('fr-CA');let p=Math.min(100,Math.round(xp/3600*100));progress.style.width=p+'%';pct.textContent=p+' %';historyEl.innerHTML='';if(!activities.length){historyEl.innerHTML='<li>Aucune activité enregistrée pour le moment.</li>';return}activities.slice(0,8).forEach(a=>{let li=document.createElement('li');li.textContent=a.name+' — +'+a.points+' XP';historyEl.appendChild(li)})}
+document.getElementById('add').addEventListener('click',()=>{let sel=document.getElementById('activity'),points=Number(sel.value),name=sel.options[sel.selectedIndex].text.split(' — ')[0];xp+=points;activities.unshift({name,points});localStorage.setItem('atlex_xp',xp);localStorage.setItem('atlex_activities',JSON.stringify(activities));document.getElementById('notice').textContent='Activité enregistrée : +'+points+' XP';render()});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body></html>

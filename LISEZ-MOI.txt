@@ -1,0 +1,10 @@
+ATLEX — première version web installable
+
+Cette version est un prototype personnel. Elle enregistre les XP et les activités localement dans le navigateur de l'appareil. Les données ne sont pas synchronisées entre appareils et il n'y a pas encore de compte utilisateur.
+
+Pour l'installer sur iPhone :
+1. Héberger le contenu de ce dossier sur une adresse HTTPS publique (par exemple avec GitHub Pages).
+2. Ouvrir cette adresse dans Safari sur l'iPhone.
+3. Toucher Partager, puis « Sur l'écran d'accueil », puis Ajouter.
+
+Important : un site local ou le fichier ZIP ne peut pas être installé directement comme une application iPhone. Il faut d'abord l'héberger en HTTPS.
